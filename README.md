@@ -2,6 +2,8 @@
 
 December 2026
 
+*Updated 31 December 2026: added why LeWM freezes.*
+
 ## Summary
 
 In December 2026 I ran a series of small experiments with JEPA world models, on a free Colab GPU and a CPU. A JEPA turns each frame into a list of features and learns to predict the features of the next frame. **In several of the tests, a much simpler rival (copying a frame, plain pixel components, or no image at all) did as well as the model or better.** In others the training loss looked excellent while the model had lost the object I cared about.
