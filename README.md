@@ -6,7 +6,7 @@ December 2026
 
 In December 2026 I ran a series of small experiments with JEPA world models, on a free Colab GPU and a CPU. A JEPA turns each frame into a list of features and learns to predict the features of the next frame. **In several of the tests, a much simpler rival (copying a frame, plain pixel components, or no image at all) did as well as the model or better.** In others the training loss looked excellent while the model had lost the object I cared about.
 
-I also ran the same kind of checks on a published model, [LeWM](https://arxiv.org/abs/2603.19312). It passed the first one: it predicts where a block will go better than the hand's movements alone reveal. Then I changed the colour of the hand, and its predictions nearly froze.
+I also ran the same kind of checks on a published model, [LeWM](https://arxiv.org/abs/2603.19312). It passed the first one: it predicts where a block will go better than the hand's movements alone reveal. Then I changed the colour of the hand, and its predictions nearly froze: the model finds the hand by its blue colour.
 
 Apart from LeWM, these are my own small networks, and all the scenes are simple, so this note says little about large models. What I'd reuse is the set of checks, because they cost minutes and can save a training run.
 
@@ -43,7 +43,9 @@ On the authors' recordings, hand position and actions without any image gave 1.3
 
 ![LeWM's prediction with six hand colours. Top: now. Bottom: the real frame 10 actions later, with the block's true reference point (black ring) and LeWM's prediction of it (pink cross).](hand_colors.png)
 
-With a red, orange, green or black hand the block is still readable from the real frame, within about 1 pixel. The prediction, though, moves the block by only 3–6% of the true distance, against 84% with the original blue hand, and it hardly reacts to the actions. I don't know why it freezes. The model may no longer see the hand well, or the features may simply be unfamiliar.
+With a red, orange, green or black hand the block is still readable from the real frame, within about 1 pixel. The prediction, though, moves the block by only 3–6% of the true distance, against 84% with the original blue hand, and it hardly reacts to the actions.
+
+**Why it freezes: the model finds the hand by its blue colour.** I let a red hand push the block and added a blue copy of the hand off to the side, making the same movements. The model moved the blue copy (98% of its true movement) and left the block standing (1%). With no hand in the picture at all, the block also stands still (1%). A red dot next to the blue hand does no harm (85–87%), so red by itself is not the problem. The model was trained only with a blue hand, so this is a natural shortcut, but neither the loss nor the success rate would show it.
 
 The [stable-worldmodel paper](https://arxiv.org/abs/2605.21800) had already shown that LeWM's planning success on PushT drops when colours change. What I add is where it breaks: for the hand, in the prediction, while the block stays visible. I didn't measure planning. An orange block was a different failure: there the features of the real frame already lost its position (3.34 pixels).
 
@@ -83,7 +85,7 @@ I also try to write down the pass and stop thresholds before the first run. In t
 ## Limits, prior work and code
 
 - My networks are small, most results use three training runs, and most scenes are synthetic. The robot result in the first table is one run per setting.
-- LeWM is one released model, tested with three position readers. The 3–6% and 84% figures come from one reader. I tried five other hand colours.
+- LeWM is one released model, tested with three position readers. The 3–6% and 84% figures come from one reader. I tried five other hand colours, but tested the cause only with red. The blue decoy was an exact copy of the hand, so I can't say that any blue spot would work. A beige background also hurts the predictions, and I haven't explained that.
 - The peg test used frozen DINOv2 features with my own predictor on top, and a separate position reader for each model. With one shared reader the error was 2.6–12.5 px. The other models of mine learned from pixels.
 - Blindness in JEPA was described before me: [Sobal et al.](https://arxiv.org/abs/2211.10831), [static collapse](https://arxiv.org/abs/2611.06901), and [LeWM losing small objects](https://arxiv.org/abs/2610.03137). [Kakati](https://arxiv.org/abs/2610.35766) shows training signals improving while the encoder gets worse.
 - Data: [ContextWorld](https://arxiv.org/abs/2612.01530) and [SmallNORB](https://cs.nyu.edu/~yann/data/norb-v1.0-small/).
